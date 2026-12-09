@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Albion Lucro v1.2</title>
+<title>Albion Lucro v1.3</title>
 <style>
 :root{
   --bg:#f4f2ee;--panel:#ffffff;--panel2:#f8f6f2;--line:#e2ddd4;--text:#1d1b18;--muted:#6d665c;
@@ -374,7 +374,7 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
     <path d="M32 3 56 13v17c0 15-10 26-24 31C18 56 8 45 8 30V13z" fill="#1d1710" stroke="url(#lg)" stroke-width="3"/>
     <circle cx="32" cy="31" r="13" fill="none" stroke="url(#lg)" stroke-width="3"/><path d="M27 25h8a4 4 0 0 1 0 8h-6a4 4 0 0 0 0 8h8M32 21v4M32 41v4" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/></svg>
   <div class="brand">
-    <h1>Albion Lucro <span class="ver">v1.2</span></h1>
+    <h1>Albion Lucro <span class="ver">v1.3</span></h1>
     <p>Seu ajudante para ganhar prata no Albion Online · servidor NA</p>
   </div>
   <div class="hright">
@@ -649,7 +649,9 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
         <p class="status">Diga quanto quer investir. Cada opção é <b>um transporte só</b>: compra tudo numa cidade e vende tudo num destino, sem passar da carga da montaria e do que o destino compra por dia.</p>
         <div class="grid">
           <label>Quanto quer investir <input type="number" id="pmCash" value="10000000" min="0" step="1000000"><span class="hint">Ex.: 10000000 = 10 milhões.</span></label>
-          <label>Carga da montaria (kg) <input type="number" id="pmCap" min="10" step="50"></label>
+          <label>Sua montaria <select id="pmMount"></select><span class="hint">Carga da montaria em qualidade Normal.</span></label>
+          <label>Peso extra da bolsa e roupa (kg) <input type="number" id="pmExtra" value="0" min="0" step="10"><span class="hint">Opcional. Some o que a sua bolsa e equipamentos dão.</span></label>
+          <label>Carga total (kg) <input type="number" id="pmCap" min="10" step="50"><span class="hint">Calculada pela montaria. Pode mudar à mão.</span></label>
           <label>Partindo de <select id="pmFrom"></select></label>
           <label>Evitar zona vermelha <select id="pmSafe"><option value="1">Sim</option><option value="0">Não</option></select></label>
         </div>
@@ -2199,13 +2201,34 @@ setInterval(()=>{ if(PRO.auto) paScan(true); }, 10*60e3);
 }
 
 // ===== 4. fill the mount: each option is ONE trip (buy everything in one city, sell everything in one place) =====
+// mount picker: carry weight added while mounted (normal quality, from the game data)
+const PM_MOUNTS = [
+  ["T2_MOUNT_MULE",53],["T3_MOUNT_HORSE",72],["T4_MOUNT_HORSE",94],["T5_MOUNT_HORSE",122],["T6_MOUNT_HORSE",156],["T7_MOUNT_HORSE",197],["T8_MOUNT_HORSE",247],
+  ["T3_MOUNT_OX",1503],["T4_MOUNT_OX",1655],["T5_MOUNT_OX",1901],["T6_MOUNT_OX",2237],["T7_MOUNT_OX",2667],["T8_MOUNT_OX",3200],
+  ["T8_MOUNT_MAMMOTH_TRANSPORT",22521],
+  ["T4_MOUNT_GIANTSTAG",227],["T6_MOUNT_GIANTSTAG_MOOSE",374],
+  ["T5_MOUNT_DIREBOAR_FW_LYMHURST",782],["T5_MOUNT_RAM_FW_MARTLOCK",985],["T5_MOUNT_DIREBEAR_FW_FORTSTERLING",1231],
+  ["T7_MOUNT_DIREBOAR",1261],["UNIQUE_MOUNT_UNDEAD_DIREBOAR_ADC",1204],["UNIQUE_MOUNT_BEAR_KEEPER_ADC",2249],
+  ["T8_MOUNT_DIREBOAR_FW_LYMHURST_ELITE",1582],["T8_MOUNT_RAM_FW_MARTLOCK_ELITE",1994],["T8_MOUNT_DIREBEAR_FW_FORTSTERLING_ELITE",2704],["T8_MOUNT_DIREBEAR",2704],
+  ["T8_MOUNT_DRAKE_FIRE",1127]];
+const pmGroups = [["Mula e cavalos", m=>/MULE|_HORSE$/.test(m)], ["Bois e mamute (transporte)", m=>/_OX$|MAMMOTH/.test(m)], ["Outras montarias", m=>true]];
+{ const used = new Set();
+  $("pmMount").innerHTML = `<option value="">Escolha a montaria…</option>` + pmGroups.map(([g, f])=>{
+    const list = PM_MOUNTS.filter(([id])=>!used.has(id) && f(id)); list.forEach(([id])=>used.add(id));
+    return `<optgroup label="${g}">${list.map(([id,kg])=>`<option value="${id}">${DATA.names[id]||id} · ${kg.toLocaleString("pt-BR")} kg</option>`).join("")}</optgroup>`;
+  }).join("");
+  const sv = lsGet("albionPmMount", {}); if(sv.id) $("pmMount").value = sv.id; if(sv.extra) $("pmExtra").value = sv.extra;
+  const calc = ()=>{ const m = PM_MOUNTS.find(x=>x[0]===$("pmMount").value); if(m) $("pmCap").value = m[1] + (+$("pmExtra").value||0);
+    lsSet("albionPmMount", {id:$("pmMount").value, extra:+$("pmExtra").value||0}); };
+  $("pmMount").addEventListener("change", calc); $("pmExtra").addEventListener("input", calc); if(sv.id) calc();
+}
 let PM_P = null, PM_TS = 0;   // prices of the last full market download (reused for 15 min)
 $("pmFrom").innerHTML = `<option value="*">Qualquer cidade (uma opção por cidade)</option>` + CITIES.map(c=>`<option value="${c}">${c}</option>`).join("");
 $("pmGo").addEventListener("click", async ()=>{
   const msg = t => $("pmMsg").textContent = t; proBusy("pmGo", true);
   try{
     const cap = +$("pmCap").value || +$("optCap").value || 0, cash = +$("pmCash").value || 0, safe = $("pmSafe").value==="1", from = $("pmFrom").value, tax = proTax();
-    if(!(cash>0) || !(cap>0)){ msg("Coloque quanto quer investir e a carga da montaria."); return; }
+    if(!(cash>0) || !(cap>0)){ msg("Coloque quanto quer investir e escolha a sua montaria."); return; }
     const ids = new Set();
     for(const [id, r] of Object.entries(R)) if(r.m[2]>=4){ ids.add(id); r.r.forEach(x=>ids.add(x[0])); }
     if(!PM_P || Date.now()-PM_TS > 15*60e3){
@@ -2264,11 +2287,11 @@ $("pmGo").addEventListener("click", async ()=>{
           ${p.to==="Black Market"||p.to==="Caerleon"||p.from==="Caerleon"?`<span class="tag red">passa por Caerleon</span>`:""}</div>
         <div class="pmnums"><b class="pos">+${fmt(p.profit)}</b><small>de lucro · ${(p.profit/Math.max(1,p.spent)*100).toFixed(0)}% · ${fmt(p.kg)} de ${fmt(cap)} kg</small></div></div>
         <details ${i===0?"open":""}><summary>O que comprar em ${p.from} (${p.take.length} item(ns))</summary>
-        <div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Item</th><th class="n">Quantidade</th><th class="n">Paga</th><th class="n">Recebe</th><th class="n">Peso</th><th class="n">Lucro</th></tr></thead><tbody>
-        ${p.take.map(({r,q,w})=>`<tr><td>${itemCell(r.id,1)}</td><td class="n"><b>${fmt(q)}</b></td><td class="n">${fmt(r.buy.price)}<br><span class="age">${ageTxt(r.buy.age)}</span></td><td class="n">${fmt(r.sell.price)}<br><span class="age">${ageTxt(r.sell.age)}</span></td><td class="n">${(q*w).toLocaleString("pt-BR",{maximumFractionDigits:1})} kg</td><td class="n pos">${fmt(q*r.profit)}</td></tr>`).join("")}
+        <div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Item</th><th class="n">Quantidade</th><th class="n" title="Quantos o destino compra por dia (média dos últimos dias)">Vende por dia</th><th class="n">Paga</th><th class="n">Recebe</th><th class="n">Peso</th><th class="n">Lucro</th></tr></thead><tbody>
+        ${p.take.map(({r,q,w,vol})=>`<tr><td>${itemCell(r.id,1)}</td><td class="n"><b>${fmt(q)}</b></td><td class="n">~${fmt(Math.round(vol))}${q>=Math.round(vol)?`<br><span class="age">limite do dia</span>`:""}</td><td class="n">${fmt(r.buy.price)}<br><span class="age">${ageTxt(r.buy.age)}</span></td><td class="n">${fmt(r.sell.price)}<br><span class="age">${ageTxt(r.sell.age)}</span></td><td class="n">${(q*w).toLocaleString("pt-BR",{maximumFractionDigits:1})} kg</td><td class="n pos">${fmt(q*r.profit)}</td></tr>`).join("")}
         </tbody></table></div></details>
         <div class="row"><button class="mini" data-pmlist="${i}">Mandar esta viagem para a lista</button>${p.spent < cash*0.9 ? `<span class="status">Usou só ${fmt(p.spent)}: o destino não compra mais que isso por dia com lucro.</span>` : ""}</div></div>`).join("") +
-      `<p class="status">Compra pelo menor anúncio e vende direto para a ordem de compra, já com o imposto. A quantidade de cada item não passa do que o destino compra por dia. Preços de até ${maxAge} h, baixados há ${Math.max(0, Math.round((Date.now()-PM_TS)/60000))} min.</p>`;
+      `<p class="status">Compra pelo menor anúncio e vende direto para a ordem de compra, já com o imposto. <b>Vende por dia</b> é quanto o destino compra daquele item por dia (média dos últimos dias); a quantidade sugerida nunca passa disso, para você não ficar com item encalhado. Preços de até ${maxAge} h, baixados há ${Math.max(0, Math.round((Date.now()-PM_TS)/60000))} min.</p>`;
     msg(`${plans.length} opção(ões) · ${new Date().toLocaleTimeString("pt-BR")}`);
   }catch(e){ msg("Erro: "+e.message); }
   finally{ proBusy("pmGo", false); }
