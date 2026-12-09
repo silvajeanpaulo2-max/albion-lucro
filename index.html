@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Albion Lucro v1.0</title>
+<title>Albion Lucro v1.1</title>
 <style>
 :root{
   --bg:#f4f2ee;--panel:#ffffff;--panel2:#f8f6f2;--line:#e2ddd4;--text:#1d1b18;--muted:#6d665c;
@@ -311,6 +311,45 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
 .qsel{width:auto!important;font-weight:700;padding:4px 6px!important}
 .qsel.q2{color:#8fb3d6}.qsel.q3{color:#e0904a}.qsel.q5{color:#f2c230}
 .qlegend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+/* ===== beginner-friendly navigation ===== */
+.tabs{display:flex;flex-direction:column;gap:8px}
+.groups,.subtabs{display:flex;flex-wrap:wrap;gap:8px}
+.subtabs.hidden,.subtabs .tab.hidden{display:none}
+.grp{font:inherit;font-weight:800;font-size:15px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;transition:border-color .15s,background .15s}
+.grp:hover{border-color:var(--accent)}
+.grp.on{background:linear-gradient(180deg,#f2c766,#cf9426);color:#1a1408;border-color:#cf9426;box-shadow:0 4px 14px rgba(227,176,75,.3)}
+.subtabs .tab{font-size:13px;padding:7px 14px}
+.subtabs .tab.on{background:var(--panel);color:var(--accent);border-color:var(--accent);box-shadow:none}
+.tab[data-mode="home"]::before{content:""}
+.tab[data-mode="fav"]::before{content:""}
+@media (max-width:600px){.tabs{position:static}.grp{flex:1 1 28%;font-size:12.5px;padding:9px 6px}.subtabs .tab{font-size:12px;padding:6px 10px}}
+.guide{border-left:4px solid var(--accent);padding:12px 16px}
+.guide.mini-guide{padding:6px 14px;border-left-width:2px}
+.gtitle{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.gtitle b{font-size:15px}
+.gsteps{margin:8px 0 0;padding-left:22px;line-height:1.6}
+.gtip{margin-top:8px;font-size:13px;color:var(--muted)}
+.linkbtn{background:none;border:0;color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px 0}
+.linkbtn:hover{text-decoration:underline}
+.hero h2{margin:0 0 4px;font-family:Georgia,serif;font-size:clamp(22px,3vw,30px)}
+.hero p{margin:0 0 12px;color:var(--muted)}
+.firststeps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.firststeps div{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.firststeps p{margin:0;line-height:1.45}
+.firststeps span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1a1408;font-weight:800}
+.hgroup{margin:20px 0 10px;font-size:17px}
+.hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.hcard{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:border-color .15s,transform .1s}
+.hcard:hover{border-color:var(--accent);transform:translateY(-2px)}
+.hic{font-size:28px;line-height:1}
+.htxt{display:flex;flex-direction:column;gap:3px}
+.htxt b{font-size:15px}
+.htxt small{color:var(--muted);font-size:13px;line-height:1.35}
+.htag{align-self:flex-start;font-style:normal;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(224,179,65,.15);color:var(--accent);border:1px solid rgba(224,179,65,.4)}
+.gloss{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:6px 16px;margin:0 0 16px}
+.gloss dt{font-weight:800;color:var(--accent)}
+.gloss dd{margin:0;color:var(--text)}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}}
 /* picker */
 .picker{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
 .picker.hidden{display:none}
@@ -330,8 +369,8 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
     <path d="M32 3 56 13v17c0 15-10 26-24 31C18 56 8 45 8 30V13z" fill="#1d1710" stroke="url(#lg)" stroke-width="3"/>
     <circle cx="32" cy="31" r="13" fill="none" stroke="url(#lg)" stroke-width="3"/><path d="M27 25h8a4 4 0 0 1 0 8h-6a4 4 0 0 0 0 8h8M32 21v4M32 41v4" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/></svg>
   <div class="brand">
-    <h1>Albion Lucro <span class="ver">v1.0</span></h1>
-    <p>Mercado ao vivo, crafts, mapas da Avalon, builds e montador de composição — servidor NA.</p>
+    <h1>Albion Lucro <span class="ver">v1.1</span></h1>
+    <p>Seu ajudante para ganhar prata no Albion Online · servidor NA</p>
   </div>
   <div class="hright">
     <span class="credit">Feito por: <b>Jean1k</b></span>
@@ -340,19 +379,32 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
 </header>
 <main>
   <div class="tabs">
-    <button class="tab on" data-mode="top">Top 5 automático</button>
-    <button class="tab" data-mode="craft">Craftar / Refinar</button>
-    <button class="tab" data-mode="flip">Revenda entre cidades</button>
-    <button class="tab" data-mode="fav">★ Favoritos</button>
-    <button class="tab" data-mode="list">Lista de compras <span id="listCount" class="count"></span></button>
-    <button class="tab" data-mode="maps">Mapas da Avalon</button>
-    <button class="tab" data-mode="builds">Builds baú dourado</button>
-    <button class="tab" data-mode="comp">Montador de composição</button>
-    <button class="tab" data-mode="counter">Contador de lucro</button>
-    <button class="tab" data-mode="pro">Mais lucro</button>
-    <button class="tab" data-mode="help">Como usar</button>
+    <div class="groups">
+      <button class="grp" data-grp="home">🏠 Início</button>
+      <button class="grp" data-grp="market">💰 Ganhar prata</button>
+      <button class="grp" data-grp="avalon">🏰 Avalon e grupo</button>
+      <button class="grp" data-grp="me">📊 Meu lucro</button>
+      <button class="grp" data-grp="help">📖 Ajuda</button>
+    </div>
+    <div class="subtabs">
+      <button class="tab" data-grp="home" data-mode="home">Início</button>
+      <button class="tab on" data-grp="market" data-mode="top">Top 5 do momento</button>
+      <button class="tab" data-grp="market" data-mode="craft">Craftar e refinar</button>
+      <button class="tab" data-grp="market" data-mode="flip">Revender entre cidades</button>
+      <button class="tab" data-grp="market" data-mode="pro">Outras formas de lucrar</button>
+      <button class="tab" data-grp="market" data-mode="fav">★ Favoritos</button>
+      <button class="tab" data-grp="market" data-mode="list">Lista de compras <span id="listCount" class="count"></span></button>
+      <button class="tab" data-grp="avalon" data-mode="maps">Mapas da Avalon</button>
+      <button class="tab" data-grp="avalon" data-mode="builds">Builds prontas</button>
+      <button class="tab" data-grp="avalon" data-mode="comp">Montar composição</button>
+      <button class="tab" data-grp="me" data-mode="counter">Contador de lucro</button>
+      <button class="tab" data-grp="help" data-mode="help">Ajuda e dicionário</button>
+    </div>
   </div>
+  <div id="guideBox" class="card guide hidden"></div>
   <div id="alertBanner" class="card alert hidden"></div>
+
+  <section id="home" class="hidden"></section>
 
   <section id="top">
     <div class="card topbar">
@@ -396,7 +448,7 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
   <section id="list" class="hidden">
     <div class="card topbar">
       <div><b>Lista de compras</b><div class="status">Use o botão "+ Lista" nas oportunidades. A lista fica salva neste navegador.</div></div>
-      <button class="tab" id="listClear">Limpar lista</button>
+      <button class="mini" id="listClear">Limpar lista</button>
     </div>
     <div id="listBody"></div>
   </section>
@@ -804,7 +856,28 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
   </div>
 
   <section id="help" class="card hidden">
-    <h2 style="margin-top:0;font-size:18px">Como ganhar prata com isso</h2>
+    <h2 style="margin-top:0;font-size:18px">Dicionário: as palavras que aparecem no app</h2>
+    <dl class="gloss">
+      <dt>Ordem de compra</dt><dd>Um pedido no mercado: "pago X por este item". Quando você <b>vende na hora</b>, vende para a maior ordem de compra.</dd>
+      <dt>Ordem de venda (anúncio)</dt><dd>Você anuncia o item por um preço e espera alguém comprar. Paga mais, mas demora e cobra 2,5% de taxa de anúncio.</dd>
+      <dt>Vender na hora</dt><dd>Vender direto para uma ordem de compra. Recebe na hora, mas costuma pagar menos.</dd>
+      <dt>Taxa (imposto)</dt><dd>O jogo fica com 4% de cada venda se você tem premium, 8% sem premium. O app já desconta.</dd>
+      <dt>Lucro por unidade</dt><dd>Quanto sobra no seu bolso por item, depois de todas as taxas.</dd>
+      <dt>ROI</dt><dd>Quanto o dinheiro investido rende. ROI 50% = você gasta 100 mil e volta 150 mil.</dd>
+      <dt>Vendas/dia</dt><dd>Quantos itens daquele tipo a cidade vende por dia, em média. Pouca venda = risco de ficar com o item parado.</dd>
+      <dt>Tier (T4, T5… T8)</dt><dd>O nível do item. Quanto maior, mais forte e mais caro.</dd>
+      <dt>Encantamento (.1, .2, .3, .4)</dt><dd>Uma melhoria por cima do tier. T6.1 = tier 6 com encantamento 1. Escrito também como T6@1.</dd>
+      <dt>Qualidade</dt><dd>Normal, Bom, Excepcional, Excelente ou Obra-prima. Aparece na borda colorida do ícone. Qualidade melhor vale mais.</dd>
+      <dt>Refinar</dt><dd>Transformar recurso bruto (minério, madeira…) em recurso refinado (barra, tábua…).</dd>
+      <dt>Retorno de recursos (RRR)</dt><dd>Parte dos materiais que volta para você depois de craftar ou refinar. Maior na cidade com bônus e usando foco.</dd>
+      <dt>Foco</dt><dd>Pontos que você gasta para ter mais retorno de recursos. Com premium você ganha 10.000 por dia.</dd>
+      <dt>Mercado Negro</dt><dd>Mercado em Caerleon que compra equipamentos, muitas vezes pagando mais que as cidades.</dd>
+      <dt>Zona vermelha</dt><dd>Área onde outros jogadores podem te matar e pegar tudo o que você carrega. Caerleon fica cercada por ela.</dd>
+      <dt>Artefato</dt><dd>Peça especial que vai em algumas armas e armaduras. Não volta com o retorno de recursos.</dd>
+      <dt>Avalon (estradas)</dt><dd>Mapas ligados por portais que abrem e fecham. Têm baús, dungeons e recursos.</dd>
+      <dt>Baú dourado</dt><dd>O baú mais valioso da Avalon. Precisa de grupo e das builds certas.</dd>
+    </dl>
+    <h2 style="font-size:18px">Dicas para ganhar prata</h2>
     <ul class="tips">
       <li><b>Craftar / Refinar:</b> o app soma o custo dos materiais (na cidade mais barata ou na que você escolher), desconta a taxa de retorno de recursos (RRR) e compara com o preço de venda. Linhas verdes = lucro.</li>
       <li><b>RRR:</b> 15,2% numa cidade sem bônus, ~24,8% na cidade com bônus daquela categoria, ~43,5% usando foco (≈47,9% com foco na cidade de bônus). Refinar: madeira em Fort Sterling, minério em Thetford, fibra em Lymhurst, couro em Martlock, pedra em Bridgewatch.</li>
@@ -871,10 +944,12 @@ document.querySelectorAll("select,input").forEach(e=>e.addEventListener("change"
 
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click", ()=>setMode(b.dataset.mode)));
 function setMode(m){
+  if(!m || !document.querySelector(`.tab[data-mode="${m}"]`)) m = "home";
   mode = m;
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.mode===m));
+  uxNav(m);
   const manual = m==="craft" || m==="flip";
-  ["top","fav","list","maps","builds","comp","counter","pro"].forEach(x=>$(x).classList.toggle("hidden", m!==x));
+  ["top","fav","list","maps","builds","comp","counter","pro","home"].forEach(x=>$(x).classList.toggle("hidden", m!==x));
   if(m==="list") renderList();
   if(m==="fav") loadFavs();
   if(m==="maps") renderMaps();
@@ -1104,7 +1179,7 @@ const cityPt = c => c==="Black Market" ? "Mercado Negro" : c;
 function itemCell(id, q){
   const {name,tier} = nameOf(id);
   const qs = q>1 ? `&quality=${q}` : "";
-  return `<div class="item">${starBtn(id)}${icon(id, 36, q)}<div>${name} ${qBadge(q)}<small>${tier} · ${id}</small></div></div>`;
+  return `<div class="item" title="${id}">${starBtn(id)}${icon(id, 36, q)}<div>${name} ${qBadge(q)}<small>${tierTxt(id)}</small></div></div>`;
 }
 // ---------- item icons ----------
 // The official render server draws each icon on demand and stalls when asked for dozens at once,
@@ -1784,6 +1859,128 @@ async function loadBuildPrices(){
 $("bGoldMaps").addEventListener("click", ()=>{ setMode("maps"); $("mapQ").value=""; $("mapChest").value="gold_big"; renderMaps(); });
 document.querySelectorAll(".bcomp").forEach(b=>b.addEventListener("click", ()=>{ compKey = b.dataset.comp; lsSet("albionBuildComp", compKey); renderBuilds(); }));
 function openBuilds(){ renderBuilds(); if(!BPRICES) loadBuildPrices(); }
+
+// ---------- ux: grouped menu, home screen, per-tab guide ----------
+function tierTxt(id){
+  const t = (id.match(/^T(\d)/)||[])[1], e = +(id.split("@")[1]||0);
+  return t ? `Tier ${t}${e?` · encantamento ${e}`:""}` : "";
+}
+const UX_GROUP_FIRST = {home:"home", market:"top", avalon:"maps", me:"counter", help:"help"};
+function uxNav(m){
+  const tab = document.querySelector(`.tab[data-mode="${m}"]`), g = tab?.dataset.grp || "home";
+  document.querySelectorAll(".grp").forEach(b=>b.classList.toggle("on", b.dataset.grp===g));
+  let n = 0;
+  document.querySelectorAll(".subtabs .tab").forEach(b=>{ const show = b.dataset.grp===g; b.classList.toggle("hidden", !show); if(show) n++; });
+  document.querySelector(".subtabs").classList.toggle("hidden", n<2);
+  const last = lsGet("albionGrpLast", {}); last[g] = m; lsSet("albionGrpLast", last);
+  lsSet("albionMode", m);
+  uxGuide(m);
+  window.scrollTo({top:0});
+}
+document.querySelectorAll(".grp").forEach(b=>b.addEventListener("click", ()=>{
+  const g = b.dataset.grp; setMode(lsGet("albionGrpLast", {})[g] || UX_GROUP_FIRST[g]);
+}));
+// ---- short "how to use" box at the top of each tab ----
+const UX_GUIDES = {
+  top: ["Os melhores jeitos de lucrar agora", [
+    "Marque <b>Tenho premium</b> se você tem premium (muda as taxas).",
+    "Escolha um card e siga os passos na ordem: <b>comprar → (craftar) → vender</b>.",
+    "Clique em <b>+ Lista</b> para guardar o que comprar em cada cidade."],
+    "Começando agora? Escolha itens que <b>vendem bastante por dia</b> e invista pouco no começo. O aviso <b>passa por Caerleon</b> quer dizer que você pode morrer e perder a carga."],
+  craft: ["Vale a pena craftar ou refinar?", [
+    "Escolha a <b>categoria</b> e os <b>tiers</b> que você sabe fazer.",
+    "Clique em <b>Buscar oportunidades</b>.",
+    "Números <span class=\"pos\">verdes</span> dão lucro. A coluna <b>Com foco</b> mostra quanto ganha gastando foco."],
+    "Refine na cidade com bônus: madeira em Fort Sterling, minério em Thetford, fibra em Lymhurst, couro em Martlock e pedra em Bridgewatch."],
+  flip: ["Comprar barato numa cidade e vender caro em outra", [
+    "Escolha a <b>categoria</b> e clique em <b>Buscar oportunidades</b>.",
+    "Compre na cidade da coluna <b>Comprar em</b>.",
+    "Leve e venda na cidade da coluna <b>Vender em</b>."],
+    "Olhe a coluna <b>Vendas/dia</b>: se for baixa, você pode ficar com o item parado."],
+  pro: ["Ferramentas para lucrar mais", [
+    "Cada botão de cima é uma ferramenta diferente.",
+    "Escolha os filtros e clique no botão dourado.",
+    "Siga a tabela ou os passos que aparecem."],
+    "Para quem está começando: <b>Ordens na mesma cidade</b> é o jeito mais seguro, porque você não precisa viajar."],
+  fav: ["Seus itens preferidos", [
+    "Clique na estrela ☆ ao lado de qualquer item, em qualquer aba.",
+    "Aqui aparece o preço dele em todas as cidades.",
+    "E também a melhor forma de lucrar com ele agora."], ""],
+  list: ["Sua lista de compras", [
+    "Clique em <b>+ Lista</b> nas oportunidades.",
+    "Aqui tudo fica separado <b>por cidade</b>: o que comprar e onde vender.",
+    "Mude a quantidade e veja o dinheiro necessário e o lucro esperado."], ""],
+  maps: ["Achar um mapa da Avalon", [
+    "Digite as <b>iniciais</b> do mapa, como no jogo: <b>ci ot</b> acha Cieitos-Otatrom.",
+    "Aparecem a foto, os baús, as dungeons e os recursos.",
+    "Clique em <b>+ Rota</b> para montar a rota do grupo com o tempo do portal."], ""],
+  builds: ["Builds prontas para baú dourado", [
+    "Escolha a composição (7 ou 5 pessoas).",
+    "Veja os itens de cada função e quanto custa montar.",
+    "Use <b>Montar composição</b> para colocar os nicks e mandar a imagem ao grupo."], ""],
+  comp: ["Organizar o seu grupo", [
+    "Comece de um <b>modelo</b> ou de uma composição em branco.",
+    "Coloque o <b>nick</b> de cada um e clique nos espaços para escolher os itens.",
+    "Clique em <b>Baixar imagem</b> ou <b>Copiar código</b> e mande no Discord."],
+    "<b>Ver preço do grupo</b> mostra quanto cada build custa e onde comprar."],
+  counter: ["Quanto você ganha por hora", [
+    "Escolha a atividade e clique em <b>Começar</b>.",
+    "Vá jogar. Depois marque a prata, a fama e os itens que ganhou.",
+    "Clique em <b>Terminar e salvar</b>: a sessão entra no ranking."],
+    "Com algumas sessões salvas você descobre qual atividade rende mais <b>para você</b>."],
+};
+function uxGuide(m){
+  const box = $("guideBox"), g = UX_GUIDES[m], hidden = lsGet("albionGuideOff", {});
+  if(!g){ box.classList.add("hidden"); return; }
+  if(hidden[m]){
+    box.classList.remove("hidden"); box.classList.add("mini-guide");
+    box.innerHTML = `<button class="linkbtn" data-gshow="${m}">💡 Como usar esta aba</button>`; return;
+  }
+  box.classList.remove("hidden", "mini-guide");
+  box.innerHTML = `<div class="gtitle"><b>💡 ${g[0]}</b><button class="linkbtn" data-ghide="${m}">Entendi, esconder</button></div>
+    <ol class="gsteps">${g[1].map(s=>`<li>${s}</li>`).join("")}</ol>${g[2]?`<div class="gtip">${g[2]}</div>`:""}`;
+}
+$("guideBox").addEventListener("click", e=>{
+  const h = e.target.dataset.ghide, s = e.target.dataset.gshow; if(!h && !s) return;
+  const o = lsGet("albionGuideOff", {}); if(h) o[h] = 1; else delete o[s]; lsSet("albionGuideOff", o); uxGuide(h || s);
+});
+// ---- home screen ----
+const UX_HOME = [
+  ["💰 Ganhar prata no mercado", [
+    ["top", "🏆", "Top 5 do momento", "Os 5 jeitos que mais dão lucro agora, com o passo a passo.", "Comece aqui"],
+    ["pro", "📈", "Ordens na mesma cidade", "Compra e revende sem sair da cidade. O jeito mais seguro.", "Seguro", "orders"],
+    ["flip", "🐎", "Revender entre cidades", "Compra numa cidade e vende em outra mais cara.", ""],
+    ["craft", "⚒️", "Craftar e refinar", "Mostra o que vale a pena fabricar com os preços de hoje.", ""],
+    ["pro", "✨", "Encantar para o Mercado Negro", "Melhora itens com runas e almas e vende mais caro.", "Avançado", "ench"]]],
+  ["🏰 Avalon e grupo", [
+    ["maps", "🗺️", "Mapas da Avalon", "Digite as iniciais (ex.: ci ot) e veja baús, dungeons e recursos.", ""],
+    ["builds", "⚔️", "Builds prontas", "As builds usadas para fazer baú dourado.", ""],
+    ["comp", "🛡️", "Montar composição", "Monte o time e mande a imagem para o grupo.", "Para callers"],
+    ["pro", "🤝", "Dividir o loot", "Divide o que caiu e devolve o gasto de cada um.", "", "split"]]],
+  ["📊 Acompanhar o meu lucro", [
+    ["counter", "⏱️", "Contador de lucro", "Descubra quanto cada atividade dá de prata e fama por hora.", ""],
+    ["pro", "📒", "Diário de lucro", "Anote compras e vendas e veja o lucro de verdade.", "", "diary"]]],
+];
+function uxHome(){
+  $("home").innerHTML = `
+    <div class="card hero">
+      <h2>O que você quer fazer hoje?</h2>
+      <p>Escolha uma opção abaixo. Cada tela tem uma caixinha <b>💡 Como usar</b> explicando em 3 passos.</p>
+      <div class="firststeps">
+        <div><span>1</span><p>Diga se você tem <b>premium</b> no Top 5. Isso muda as taxas.</p></div>
+        <div><span>2</span><p>Abra o <b>Top 5 do momento</b> e siga os passos de um card.</p></div>
+        <div><span>3</span><p>Clique em <b>+ Lista</b> para levar a lista de compras por cidade.</p></div>
+      </div>
+    </div>
+    ${UX_HOME.map(([title, cards])=>`<h3 class="hgroup">${title}</h3><div class="hcards">${cards.map(([m, ic, t, d, tag, sub])=>
+      `<button class="hcard" data-go="${m}" ${sub?`data-sub="${sub}"`:""}><span class="hic">${ic}</span><span class="htxt"><b>${t}</b>${tag?`<i class="htag">${tag}</i>`:""}<small>${d}</small></span></button>`).join("")}</div>`).join("")}
+    <p class="status" style="margin-top:16px">Palavra difícil? Veja o <a href="#" data-go="help">dicionário</a>. Os preços vêm de jogadores que usam o Albion Data Client, então confira no jogo antes de gastar muito.</p>`;
+}
+$("home").addEventListener("click", e=>{
+  const b = e.target.closest("[data-go]"); if(!b) return; e.preventDefault();
+  setMode(b.dataset.go); if(b.dataset.sub) proShow(b.dataset.sub);
+});
+uxHome();
 
 // ---------- pro tools ("Mais lucro" tab) ----------
 const PRO = lsGet("albionPro", {hook:"", auto:false});
@@ -2774,7 +2971,7 @@ $("topGo").addEventListener("click", autoScan);
 }));
 (function startTop(){
   const o = lsGet("albionTopOpts", null); if(o){ $("topPremium").checked=o.p; $("topAvoid").checked=o.a; }
-  setMode("top");
+  setMode(lsGet("albionMode", "home"));
   const cached = lsGet(TOP_KEY, null);
   if(cached && cached.key===topKey() && Date.now()-cached.ts < TOP_TTL){ renderTop(cached); $("topBar").style.width="100%"; }
   else autoScan();
