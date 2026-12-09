@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Albion Lucro v0.9</title>
+<title>Albion Lucro v1.0</title>
 <style>
 :root{
   --bg:#f4f2ee;--panel:#ffffff;--panel2:#f8f6f2;--line:#e2ddd4;--text:#1d1b18;--muted:#6d665c;
@@ -289,6 +289,28 @@ a{color:var(--accent)}
 .rtrow a{color:var(--text);text-decoration:none}
 .rtcd{font-weight:700;color:var(--accent)}
 .rtcd.neg{color:#ff6b6b}
+/* ===== item quality (frame color + name) ===== */
+img.ico{box-shadow:0 0 0 2px var(--qc,#5d574f);border-radius:7px}
+img.ico.q1{--qc:#5d574f}
+img.ico.q2{--qc:#7fa0bf}
+img.ico.q3{--qc:#c9813f}
+img.ico.q4{--qc:#dfe5ec}
+img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.55)}
+.qbadge{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid currentColor;line-height:16px;vertical-align:middle;white-space:nowrap}
+.qbadge.q1{color:#a59d90}
+.qbadge.q2{color:#8fb3d6}
+.qbadge.q3{color:#e0904a}
+.qbadge.q4{color:#e9eef3;background:rgba(233,238,243,.08)}
+.qbadge.q5{color:#f2c230;background:rgba(242,194,48,.12)}
+[data-theme="light"] .qbadge.q1{color:#6d665c}
+[data-theme="light"] .qbadge.q2{color:#3f6f99}
+[data-theme="light"] .qbadge.q3{color:#a85a1c}
+[data-theme="light"] .qbadge.q4{color:#5b6672;background:rgba(91,102,114,.1)}
+[data-theme="light"] .qbadge.q5{color:#a87900;background:rgba(242,194,48,.18)}
+[data-theme="light"] img.ico.q4{--qc:#9aa6b2}
+.qsel{width:auto!important;font-weight:700;padding:4px 6px!important}
+.qsel.q2{color:#8fb3d6}.qsel.q3{color:#e0904a}.qsel.q5{color:#f2c230}
+.qlegend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
 /* picker */
 .picker{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
 .picker.hidden{display:none}
@@ -308,7 +330,7 @@ a{color:var(--accent)}
     <path d="M32 3 56 13v17c0 15-10 26-24 31C18 56 8 45 8 30V13z" fill="#1d1710" stroke="url(#lg)" stroke-width="3"/>
     <circle cx="32" cy="31" r="13" fill="none" stroke="url(#lg)" stroke-width="3"/><path d="M27 25h8a4 4 0 0 1 0 8h-6a4 4 0 0 0 0 8h8M32 21v4M32 41v4" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/></svg>
   <div class="brand">
-    <h1>Albion Lucro <span class="ver">v0.9</span></h1>
+    <h1>Albion Lucro <span class="ver">v1.0</span></h1>
     <p>Mercado ao vivo, crafts, mapas da Avalon, builds e montador de composição — servidor NA.</p>
   </div>
   <div class="hright">
@@ -1082,16 +1104,22 @@ const cityPt = c => c==="Black Market" ? "Mercado Negro" : c;
 function itemCell(id, q){
   const {name,tier} = nameOf(id);
   const qs = q>1 ? `&quality=${q}` : "";
-  return `<div class="item">${starBtn(id)}${icon(id, 36, q)}<div>${name}<small>${tier} · ${id}</small></div></div>`;
+  return `<div class="item">${starBtn(id)}${icon(id, 36, q)}<div>${name} ${qBadge(q)}<small>${tier} · ${id}</small></div></div>`;
 }
 // ---------- item icons ----------
 // The official render server draws each icon on demand and stalls when asked for dozens at once,
 // so icons go through a small queue with retries; a placeholder shows until each one is ready.
 const ICON_Q = []; let iconActive = 0; const ICON_MAX = 4;
+// item quality: game names (PT-BR) and the color of the frame around the icon
+const Q_PT = ["", "Normal", "Bom", "Excepcional", "Excelente", "Obra-prima"];
+const qOk = q => Math.min(5, Math.max(1, +q||1));
+const qBadge = q => `<span class="qbadge q${qOk(q)}" title="Qualidade do item">${Q_PT[qOk(q)]}</span>`;
+const qSelect = (attr, q) => `<select ${attr} class="qsel q${qOk(q)}" title="Qualidade do item">${[1,2,3,4,5].map(v=>`<option value="${v}" ${v===qOk(q)?"selected":""}>${Q_PT[v]}</option>`).join("")}</select>`;
 function icon(id, size=36, q=1){
+  q = qOk(q);
   const px = size<=40 ? 64 : 128;
-  const url = `https://render.albiononline.com/v1/item/${encodeURIComponent(id)}.png?size=${px}${q>1?`&quality=${q}`:""}`;
-  return `<img class="ico" width="${size}" height="${size}" data-src="${url}" alt="" title="${nameOf(id).name}">`;
+  const url = `https://render.albiononline.com/v1/item/${encodeURIComponent(id)}.png?size=${px}&quality=${q}`;
+  return `<img class="ico q${q}" width="${size}" height="${size}" data-src="${url}" alt="" title="${escAttr(nameOf(id).name)} · ${Q_PT[q]}">`;
 }
 function queueIcons(){
   document.querySelectorAll("img.ico[data-src]:not([data-q])").forEach(img=>{ img.dataset.q = "1"; ICON_Q.push(img); });
@@ -1263,7 +1291,7 @@ function tripLine(r, invest){
 
 function oppCard(r, n){
   const {name, tier} = nameOf(r.id);
-  const img = icon(r.id, 48);
+  const img = icon(r.id, 48, r.q||1);
   const when = h => `<span class="age">(preço de ${ageTxt(h)} atrás)</span>`;
   let steps, invest, extra = "";
   if(r.kind==="craft"){
@@ -1282,7 +1310,7 @@ function oppCard(r, n){
   return `<div class="card opp">
     <div class="rank">${n}</div>
     <div>
-      <h3>${starBtn(r.id)}${img}<span>${name} <span class="age">${tier}</span></span><span class="kind ${r.kind}">${r.kind==="craft"?"Craftar":"Revenda"}</span></h3>
+      <h3>${starBtn(r.id)}${img}<span>${name} <span class="age">${tier}</span> ${qBadge(r.q||1)}</span><span class="kind ${r.kind}">${r.kind==="craft"?"Craftar":"Revenda"}</span></h3>
       <ol class="steps">${steps}</ol>
       ${extra}${tripLine(r, invest)}
       <div class="btns">${listBtn(r)}</div>
@@ -1390,7 +1418,7 @@ function addToList(k){
   if(i>=0){ LIST.splice(i,1); }
   else {
     const r = ROWREG.get(k); if(!r) return;
-    const e = {k, id:r.id, kind:r.kind, qty:1, profit:r.profit, amt:r.amt||1,
+    const e = {k, id:r.id, kind:r.kind, q:r.q||1, qty:1, profit:r.profit, amt:r.amt||1,
       sell:{city:r.sell.city, price:r.sell.price}, ts:Date.now()};
     if(r.kind==="craft") e.parts = r.parts.map(p=>({rid:p.rid, cnt:p.cnt, city:p.b.city, price:p.b.price}));
     else e.buy = {city:r.buy.city, price:r.buy.price};
@@ -1425,7 +1453,7 @@ function renderList(){
     <div class="card"><b>O que você vai fazer</b>
       <div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Item</th><th>Tipo</th><th>Quantidade</th><th class="n">Lucro/un.</th><th class="n">Lucro total</th><th></th></tr></thead><tbody>
       ${LIST.map((e,i)=>{ const nm = nameOf(e.id); const old = Math.round((Date.now()-e.ts)/3.6e6);
-        return `<tr><td>${nm.name} <span class="age">${nm.tier}</span>${old>=2?`<br><span class="age old">preços de ${old} h atrás — confira no jogo</span>`:""}</td>
+        return `<tr><td>${icon(e.id, 32, e.q||1)} ${nm.name} <span class="age">${nm.tier}</span> ${qBadge(e.q||1)}${old>=2?`<br><span class="age old">preços de ${old} h atrás — confira no jogo</span>`:""}</td>
           <td>${e.kind==="craft"?"Craftar":e.kind==="buy"?"Comprar (build)":e.kind==="order"?"Ordens na cidade":e.kind==="ench"?"Encantar":"Revenda"}</td>
           <td><input type="number" class="qty" min="1" value="${e.qty}" data-i="${i}"></td>
           <td class="n">${fmt(e.profit)}</td><td class="n pos">${fmt(e.profit*e.qty)}</td>
@@ -1446,10 +1474,10 @@ document.addEventListener("click", e=>{
   const mp = e.target.closest("[data-map]"); if(mp){ $("mapQ").value = mp.dataset.map; renderMaps(); return; }
 });
 // a plain purchase (items of a build): bought in one city, not resold
-function addBuyToList(id, qty, city, price){
-  const k = "buy|"+id, ex = LIST.find(e=>e.k===k);
+function addBuyToList(id, qty, city, price, q=1){
+  const k = "buy|"+id+"|"+q, ex = LIST.find(e=>e.k===k);
   if(ex){ ex.qty = qty; ex.buy = {city, price}; ex.ts = Date.now(); }
-  else LIST.push({k, id, kind:"buy", qty, profit:0, amt:1, buy:{city, price}, sell:null, ts:Date.now()});
+  else LIST.push({k, id, kind:"buy", q, qty, profit:0, amt:1, buy:{city, price}, sell:null, ts:Date.now()});
   saveList();
 }
 saveList();
@@ -1864,7 +1892,7 @@ $("peGo").addEventListener("click", async ()=>{
     const ok = top.filter(r=>r.vol>=1).sort((a,b)=>b.profit*Math.min(b.vol,10)-a.profit*Math.min(a.vol,10)).slice(0, 30);
     $("peOut").innerHTML = ok.length ? ok.map(r=>{ const nm = nameOf(r.id);
       return `<div class="card opp"><div>
-        <h3>${starBtn(r.id)}${icon(r.id,48)}<span>${nm.name} <span class="age">${nm.tier}</span></span><span class="kind craft">Encantar</span></h3>
+        <h3>${starBtn(r.id)}${icon(r.id,48)}<span>${nm.name} <span class="age">${nm.tier}</span> ${qBadge(1)}</span><span class="kind craft">Encantar</span></h3>
         <ol class="steps">
           <li>Compre o item .0 em <b>${r.base.city}</b> por <b>${fmt(r.base.price)}</b> <span class="age">(${ageTxt(r.base.age)})</span></li>
           ${r.steps.map(s=>`<li>Compre <b>${fmt(s.n)}× ${nameOf(s.mid).name}</b> em <b>${s.city}</b> a ${fmt(s.price)} cada = ${fmt(s.n*s.price)}</li>`).join("")}
@@ -2025,11 +2053,11 @@ $("pfGo").addEventListener("click", ()=>{
 let LSPLIT = lsGet("albionSplit", null) || {silver:0, items:[], players:[{name:"",cost:0},{name:"",cost:0},{name:"",cost:0},{name:"",cost:0},{name:"",cost:0}]};
 let LS_PRICES = {}, ALL_IDX = null;
 function lsSaveS(){ lsSet("albionSplit", LSPLIT); }
-function lsUnit(it){ if(it.manual != null && it.manual !== "") return +it.manual; return LS_PRICES[it.id]?.net || 0; }
+function lsUnit(it){ if(it.manual != null && it.manual !== "") return +it.manual; return LS_PRICES[it.id+"|"+qOk(it.q)]?.net || 0; }
 function lsRender(){
   $("lsSilver").value = LSPLIT.silver || "";
   $("lsItems").innerHTML = LSPLIT.items.length ? `<table class="pctbl"><thead><tr><th></th><th>Item</th><th>Qtd.</th><th class="n">Valor un.</th><th class="n">Total</th><th></th></tr></thead><tbody>${
-    LSPLIT.items.map((it,i)=>{ const u = lsUnit(it); return `<tr><td>${icon(it.id,36)}</td><td>${nameOf(it.id).name} <span class="age">${nameOf(it.id).tier}</span></td>
+    LSPLIT.items.map((it,i)=>{ const u = lsUnit(it); return `<tr><td>${icon(it.id,36,it.q)}</td><td>${nameOf(it.id).name} <span class="age">${nameOf(it.id).tier}</span><br>${qSelect(`data-lsqual="${i}"`, it.q)}</td>
       <td><input type="number" class="qty" data-lsq="${i}" value="${it.n}" min="0"></td>
       <td class="n"><input type="number" class="qty pcman" data-lsm="${i}" value="${it.manual ?? ""}" placeholder="${u?Math.round(u):"sem preço"}"></td>
       <td class="n"><b>${fmt(u*it.n)}</b></td><td><button class="mini" data-lsdel="${i}">✕</button></td></tr>`; }).join("")}</tbody></table>` : `<div class="status" style="margin-top:8px">Nenhum item ainda.</div>`;
@@ -2051,10 +2079,13 @@ function lsResult(){
 function lsText(){ const c = lsCalc();
   return `**Divisão do loot** (total ${fmt(c.total)}, gastos ${fmt(c.costs)})\n` + c.pay.map(p=>`• ${p.name}: **${fmt(p.get)}**${p.cost?` (inclui ${fmt(p.cost)} de gastos)`:""}`).join("\n"); }
 async function lsLoadPrices(){
-  const ids = [...new Set(LSPLIT.items.map(it=>it.id))].filter(id=>!LS_PRICES[id]); if(!ids.length){ lsRender(); return; }
+  const keys = [...new Set(LSPLIT.items.map(it=>it.id+"|"+qOk(it.q)))].filter(k=>!LS_PRICES[k]); if(!keys.length){ lsRender(); return; }
+  const ids = [...new Set(keys.map(k=>k.split("|")[0]))];
   $("lsMsg").textContent = "Buscando preços…";
-  try{ const P = await fetchPrices(ids, [1], ()=>{}), tax = proTax();
-    for(const id of ids){ let best = 0; for(const c of SELL_LOCS){ const r = PR(P,id,c); if(r && r.buy_price_max>best && ageH(r.buy_price_max_date)<72) best = r.buy_price_max; } LS_PRICES[id] = {net: best*(1-tax)}; }
+  try{ const P = await fetchPrices(ids, [1,2,3,4,5], ()=>{}), tax = proTax();
+    for(const k of keys){ const [id, qs] = k.split("|"); let best = 0;
+      for(const c of SELL_LOCS) for(let qq=1; qq<=+qs; qq++){ const r = P?.[id]?.[qq]?.[c]; if(r && r.buy_price_max>best && ageH(r.buy_price_max_date)<72) best = r.buy_price_max; }
+      LS_PRICES[k] = {net: best*(1-tax)}; }
     $("lsMsg").textContent = "Itens valendo a melhor ordem de compra, já sem o imposto. Mude o valor se vocês venderam por outro preço.";
   }catch(e){ $("lsMsg").textContent = "Erro nos preços: "+e.message; }
   lsRender();
@@ -2066,9 +2097,10 @@ $("lsQ").addEventListener("input", ()=>{
   const hits = ALL_IDX.filter(x=>x.key.includes(q)).sort((a,b)=>a.key.indexOf(q)-b.key.indexOf(q) || a.name.localeCompare(b.name,"pt")).slice(0, 24);
   $("lsSug").innerHTML = hits.map(x=>`<button class="pkitem" data-lsadd="${x.id}" title="${escAttr(x.name)}">${icon(x.id,44)}<span>${x.name}<br><small class="age">${nameOf(x.id).tier}</small></span></button>`).join("") || `<div class="status">Nada encontrado.</div>`;
 });
-$("lsSug").addEventListener("click", e=>{ const b = e.target.closest("[data-lsadd]"); if(!b) return; const id = b.dataset.lsadd, ex = LSPLIT.items.find(x=>x.id===id);
-  if(ex) ex.n++; else LSPLIT.items.push({id, n:1}); lsSaveS(); lsRender(); lsLoadPrices(); });
-$("lsItems").addEventListener("change", e=>{ const q = e.target.dataset.lsq, m = e.target.dataset.lsm;
+$("lsSug").addEventListener("click", e=>{ const b = e.target.closest("[data-lsadd]"); if(!b) return; const id = b.dataset.lsadd, ex = LSPLIT.items.find(x=>x.id===id && qOk(x.q)===1);
+  if(ex) ex.n++; else LSPLIT.items.push({id, n:1, q:1}); lsSaveS(); lsRender(); lsLoadPrices(); });
+$("lsItems").addEventListener("change", e=>{ const q = e.target.dataset.lsq, m = e.target.dataset.lsm, ql = e.target.dataset.lsqual;
+  if(ql!=null){ LSPLIT.items[+ql].q = qOk(e.target.value); lsSaveS(); lsRender(); lsLoadPrices(); return; }
   if(q!=null) LSPLIT.items[+q].n = Math.max(0, +e.target.value||0); else if(m!=null) LSPLIT.items[+m].manual = e.target.value===""?null:Math.max(0,+e.target.value); else return;
   lsSaveS(); lsRender(); });
 $("lsItems").addEventListener("click", e=>{ const b = e.target.closest("[data-lsdel]"); if(!b) return; LSPLIT.items.splice(+b.dataset.lsdel,1); lsSaveS(); lsRender(); });
@@ -2197,7 +2229,7 @@ function pcClock(ms){ const s = Math.floor(ms/1000); return [Math.floor(s/3600),
 const pcTax = () => $("topPremium").checked ? 0.04 : 0.08;
 function pcUnit(it){
   if(it.manual != null && it.manual !== "") return +it.manual;
-  const p = PC_PRICES[it.id]; if(!p) return 0;
+  const p = PC_PRICES[it.id+"|"+qOk(it.q)]; if(!p) return 0;
   return $("pcSellOrder").checked ? (p.order ? p.order*(1 - pcTax() - 0.025) : 0) : (p.inst ? p.inst*(1 - pcTax()) : 0);
 }
 function pcTotals(s = PC, unit = pcUnit){
@@ -2219,8 +2251,8 @@ function pcRenderLive(){
 function pcRenderItems(){
   $("pcSilverSum").textContent = fmt(PC.silver.reduce((a,b)=>a+b,0));
   $("pcItems").innerHTML = PC.items.length ? `<table class="pctbl"><thead><tr><th></th><th>Item</th><th>Qtd.</th><th class="n">Valor un. (líquido)</th><th class="n">Total</th><th></th></tr></thead><tbody>${
-    PC.items.map((it,i)=>{ const u = pcUnit(it), p = PC_PRICES[it.id];
-      return `<tr><td>${icon(it.id, 36)}</td><td>${nameOf(it.id).name} <span class="age">${nameOf(it.id).tier}</span></td>
+    PC.items.map((it,i)=>{ const u = pcUnit(it), p = PC_PRICES[it.id+"|"+qOk(it.q)];
+      return `<tr><td>${icon(it.id, 36, it.q)}</td><td>${nameOf(it.id).name} <span class="age">${nameOf(it.id).tier}</span><br>${qSelect(`data-pcqual="${i}"`, it.q)}</td>
         <td><input type="number" class="qty" data-pcq="${i}" value="${it.n}" min="0"></td>
         <td class="n"><input type="number" class="qty pcman" data-pcm="${i}" value="${it.manual ?? ""}" placeholder="${u ? Math.round(u) : "sem preço"}" title="Deixe vazio para usar o preço do mercado, ou digite o valor que você vendeu">
           ${p && !(it.manual>0) ? `<div class="age ${p.h>24?"old":""}">${p.c ? p.c+" · " : ""}${ageTxt(p.h)}</div>` : ""}</td>
@@ -2234,16 +2266,20 @@ function pcRender(){
 }
 // ---------- prices ----------
 async function pcLoadPrices(){
-  const ids = [...new Set(PC.items.map(it=>it.id))].filter(id=>!PC_PRICES[id]); if(!ids.length){ pcRenderItems(); return; }
+  const keys = [...new Set(PC.items.map(it=>it.id+"|"+qOk(it.q)))].filter(k=>!PC_PRICES[k]); if(!keys.length){ pcRenderItems(); return; }
   $("pcMsg").textContent = "Buscando preços dos itens…";
   try{
-    const P = await fetchPrices(ids, [1], ()=>{});
-    for(const id of ids){
+    const ids = [...new Set(keys.map(k=>k.split("|")[0]))];
+    const P = await fetchPrices(ids, [1,2,3,4,5], ()=>{});
+    for(const k of keys){ const [id, qs] = k.split("|"), q = +qs;
       let inst = 0, ic = "", order = 0, h = 999;
-      for(const c of SELL_LOCS){ const r = P?.[id]?.[1]?.[c]; if(!r) continue;
-        if(r.buy_price_max > inst && ageH(r.buy_price_max_date) < 72){ inst = r.buy_price_max; ic = cityPt(c); h = ageH(r.buy_price_max_date); }
-        if(r.sell_price_min > 0 && ageH(r.sell_price_min_date) < 72 && (!order || r.sell_price_min < order)) order = r.sell_price_min; }
-      PC_PRICES[id] = {inst, order, c: ic, h};
+      for(const c of SELL_LOCS){
+        // a buy order for quality X also takes items of better quality
+        for(let qq=1; qq<=q; qq++){ const r = P?.[id]?.[qq]?.[c];
+          if(r && r.buy_price_max > inst && ageH(r.buy_price_max_date) < 72){ inst = r.buy_price_max; ic = cityPt(c); h = ageH(r.buy_price_max_date); } }
+        const r = P?.[id]?.[q]?.[c];
+        if(r && r.sell_price_min > 0 && ageH(r.sell_price_min_date) < 72 && (!order || r.sell_price_min < order)) order = r.sell_price_min; }
+      PC_PRICES[k] = {inst, order, c: ic, h};
     }
     $("pcMsg").textContent = "Preços atualizados (melhor ordem de compra entre as cidades, já sem a taxa).";
   }catch(e){ $("pcMsg").textContent = "Não deu para buscar os preços agora: " + e.message; }
@@ -2260,7 +2296,7 @@ $("pcStop").addEventListener("click", ()=>{
   const ms = pcMs(); if(ms < 60000){ $("pcMsg").textContent = "A sessão precisa ter pelo menos 1 minuto para entrar no ranking."; return; }
   const t = pcTotals(), hist = lsGet("albionPcHist", []);
   hist.unshift({act: PC.act, end: Date.now(), ms, net: Math.round(t.net), fame: t.fame, silver: t.silver, items: Math.round(t.items), cost: t.cost,
-    loot: PC.items.map(it=>[it.id, it.n, Math.round(pcUnit(it))])});
+    loot: PC.items.map(it=>[it.id, it.n, Math.round(pcUnit(it)), qOk(it.q)])});
   lsSet("albionPcHist", hist.slice(0, 300));
   PC = {...pcBlank(), act: PC.act}; pcSave(); pcRender();
   $("pcMsg").textContent = `Sessão salva: ${pcFmtM(t.net)} de prata e ${pcFmtM(t.fame)} de fama em ${pcClock(ms)}.`;
@@ -2284,13 +2320,14 @@ $("pcItemQ").addEventListener("input", ()=>{
 });
 $("pcSug").addEventListener("click", e=>{
   const b = e.target.closest("[data-pcadd]"); if(!b) return;
-  const id = b.dataset.pcadd, ex = PC.items.find(it=>it.id===id);
-  if(ex) ex.n += 1; else PC.items.push({id, n:1});
+  const id = b.dataset.pcadd, ex = PC.items.find(it=>it.id===id && qOk(it.q)===1);
+  if(ex) ex.n += 1; else PC.items.push({id, n:1, q:1});
   pcSave(); pcRenderItems(); pcLoadPrices();
   $("pcMsg").textContent = `${nameOf(id).name} adicionado. Ajuste a quantidade na tabela.`;
 });
 $("pcItems").addEventListener("input", e=>{
-  const q = e.target.dataset.pcq, m = e.target.dataset.pcm;
+  const q = e.target.dataset.pcq, m = e.target.dataset.pcm, ql = e.target.dataset.pcqual;
+  if(ql != null){ PC.items[+ql].q = qOk(e.target.value); pcSave(); pcRenderItems(); pcLoadPrices(); return; }
   if(q != null){ PC.items[+q].n = Math.max(0, +e.target.value||0); }
   else if(m != null){ PC.items[+m].manual = e.target.value === "" ? null : Math.max(0, +e.target.value); }
   else return;
@@ -2388,7 +2425,9 @@ function cItemName(m, slot){
   return C_BYKEY[slot][key]?.name || nameOf(cItemId(m, slot)).name;
 }
 // ---------- state ----------
-const blankMember = (role="dps") => ({player:"", role, label:"", tier:8, ench:0, items:{}, note:""});
+const blankMember = (role="dps") => ({player:"", role, label:"", tier:8, ench:0, q:1, items:{}, note:""});
+// quality: gear and mounts have it, food and potions do not
+const cQ = (m, slot) => (slot==="food" || slot==="pot") ? 1 : qOk(m.q);
 const newComp = () => ({title:"", goal:"", notes:"", members:[blankMember("tank"), blankMember("healer"), blankMember("dps"), blankMember("dps"), blankMember("dps")]});
 let COMP = lsGet("albionComp", null) || newComp();
 function cSaveDraft(){ lsSet("albionComp", COMP); }
@@ -2403,9 +2442,9 @@ function compFromTemplate(list, title, notes){
 // ---------- render ----------
 function cSlotBtn(m, i, slot){
   const id = cItemId(m, slot), off2h = slot==="off" && is2H(m.items.weapon);
-  if(off2h){ const wid = cItemId(m, "weapon"); return `<div class="cslot dim" title="Arma de duas mãos">${icon(wid, 52)}<span>Duas mãos</span></div>`; }
+  if(off2h){ const wid = cItemId(m, "weapon"); return `<div class="cslot dim" title="Arma de duas mãos">${icon(wid, 52, cQ(m,"weapon"))}<span>Duas mãos</span></div>`; }
   return `<button class="cslot ${id?"":"empty"}" data-pick="${i}:${slot}" title="${id?cItemName(m, slot):"Escolher "+C_SLOT_PT[slot]}">
-    ${id ? icon(id, 52) : `<i>+</i>`}<span>${id ? cItemName(m, slot) : C_SLOT_PT[slot]}</span></button>`;
+    ${id ? icon(id, 52, cQ(m, slot)) : `<i>+</i>`}<span>${id ? cItemName(m, slot) : C_SLOT_PT[slot]}</span></button>`;
 }
 function renderComp(){
   $("cTitle").value = COMP.title; $("cGoal").value = COMP.goal; $("cNotes").value = COMP.notes;
@@ -2420,6 +2459,7 @@ function renderComp(){
         <input data-f="label" data-i="${i}" value="${escAttr(m.label)}" placeholder="Nome da build (ex.: Chama-sombra)" maxlength="40" class="clabel">
         <select data-f="tier" data-i="${i}" title="Tier do equipamento">${[4,5,6,7,8].map(t=>`<option value="${t}" ${t==m.tier?"selected":""}>T${t}</option>`).join("")}</select>
         <select data-f="ench" data-i="${i}" title="Encantamento">${[0,1,2,3,4].map(e=>`<option value="${e}" ${e==m.ench?"selected":""}>.${e}</option>`).join("")}</select>
+        ${qSelect(`data-f="q" data-i="${i}"`, m.q)}
         <span class="cacts">
           <button class="mini" data-act="up" data-i="${i}" title="Subir" ${i?"":"disabled"}>↑</button>
           <button class="mini" data-act="down" data-i="${i}" title="Descer" ${i<COMP.members.length-1?"":"disabled"}>↓</button>
@@ -2436,7 +2476,7 @@ function renderComp(){
 }
 // ---------- group cost ----------
 let C_PRICE = null;   // id -> {city, price, h} cheapest sell order in the royal cities
-function cMemberItems(m){ return C_SLOTS.map(([s])=>cItemId(m, s)).filter(Boolean); }
+function cMemberItems(m){ return C_SLOTS.map(([s])=>{ const id = cItemId(m, s); return id ? id+"|"+cQ(m, s) : null; }).filter(Boolean); }
 function cMemberCost(m){
   if(!C_PRICE) return "";
   const ids = cMemberItems(m); if(!ids.length) return "";
@@ -2449,21 +2489,22 @@ function renderCompPrice(){
   const need = {}; COMP.members.forEach(m=>cMemberItems(m).forEach(id=>need[id]=(need[id]||0)+1));
   const byCity = {}; let total = 0, miss = 0;
   for(const [id, n] of Object.entries(need)){ const p = C_PRICE[id]; if(!p){ miss++; continue; }
-    (byCity[p.city] ||= []).push([id, n, p]); total += n*p.price; }
+    (byCity[p.city] ||= []).push([id.split("|")[0], n, p, +id.split("|")[1]]); total += n*p.price; }
   box.innerHTML = `<div class="card"><div class="row" style="margin:0;justify-content:space-between"><b style="font-size:16px">Custo do grupo inteiro: <span class="pos">${fmt(total)}</span> prata</b>
     <span><button class="mini" id="cToList">Mandar tudo para a lista de compras</button> <button class="mini" id="cPriceHide">Esconder</button></span></div>
     <div class="status" style="margin:4px 0 8px">Menor preço à venda em cada cidade (anúncios de até 48 h). ${miss?`${miss} item(ns) sem preço recente ficaram de fora.`:""}</div>
     ${Object.entries(byCity).sort((a,b)=>b[1].length-a[1].length).map(([c, rows])=>`<details><summary>Comprar em <b>${cityPt(c)}</b> · ${rows.length} item(ns) · ${fmt(rows.reduce((a,[,n,p])=>a+n*p.price,0))} prata</summary>
-      <div class="ing">${rows.map(([id,n,p])=>`<div><span>${n}× ${nameOf(id).name} <span class="age">${nameOf(id).tier}</span></span><span>${fmt(p.price)} cada · ${ageTxt(p.h)}</span></div>`).join("")}</div></details>`).join("")}</div>`;
+      <div class="ing">${rows.map(([id,n,p,q])=>`<div><span>${n}× ${nameOf(id).name} <span class="age">${nameOf(id).tier}</span> ${q>1||/_(MAIN|2H|OFF|HEAD|ARMOR|SHOES|CAPE|BAG|MOUNT)/.test(id)?qBadge(q):""}</span><span>${fmt(p.price)} cada · ${ageTxt(p.h)}</span></div>`).join("")}</div></details>`).join("")}</div>`;
 }
 $("cPrice").addEventListener("click", async ()=>{
-  const ids = [...new Set(COMP.members.flatMap(cMemberItems))];
+  const keys = [...new Set(COMP.members.flatMap(cMemberItems))], ids = [...new Set(keys.map(k=>k.split("|")[0]))];
   if(!ids.length){ cMsg("Escolha os itens das builds primeiro."); return; }
   cMsg(`Buscando preços de ${ids.length} itens…`); $("cPrice").disabled = true;
   try{
-    const P = await fetchPrices(ids, [1], ()=>{}); C_PRICE = {};
-    for(const id of ids) for(const c of CITIES){ const r = P[id]?.[1]?.[c]; if(!r || !(r.sell_price_min>0)) continue; const h = ageH(r.sell_price_min_date);
-      if(h<=48 && (!C_PRICE[id] || r.sell_price_min < C_PRICE[id].price)) C_PRICE[id] = {city:c, price:r.sell_price_min, h}; }
+    const P = await fetchPrices(ids, [1,2,3,4,5], ()=>{}); C_PRICE = {};
+    // cheapest listing of that quality or better
+    for(const k of keys){ const [id, qs] = k.split("|"); for(const c of CITIES) for(let qq=+qs; qq<=5; qq++){ const r = P[id]?.[qq]?.[c]; if(!r || !(r.sell_price_min>0)) continue; const h = ageH(r.sell_price_min_date);
+      if(h<=48 && (!C_PRICE[k] || r.sell_price_min < C_PRICE[k].price)) C_PRICE[k] = {city:c, price:r.sell_price_min, h}; } }
     renderComp(); cMsg("Preços carregados. O custo de cada jogador aparece no cartão dele.");
   }catch(e){ cMsg("Não deu para buscar os preços: "+e.message); }
   finally{ $("cPrice").disabled = false; }
@@ -2472,7 +2513,7 @@ $("cPriceBox").addEventListener("click", e=>{
   if(e.target.id==="cPriceHide"){ C_PRICE = null; renderComp(); return; }
   if(e.target.id!=="cToList") return;
   const need = {}; COMP.members.forEach(m=>cMemberItems(m).forEach(id=>need[id]=(need[id]||0)+1));
-  let n = 0; for(const [id, q] of Object.entries(need)){ const p = C_PRICE[id]; if(!p) continue; addBuyToList(id, q, p.city, p.price); n++; }
+  let n = 0; for(const [k, cnt] of Object.entries(need)){ const p = C_PRICE[k]; if(!p) continue; const [id, q] = k.split("|"); addBuyToList(id, cnt, p.city, p.price, +q); n++; }
   cMsg(`${n} item(ns) foram para a Lista de compras, separados por cidade.`);
 });
 function escAttr(s){ return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
@@ -2497,6 +2538,7 @@ $("cMembers").addEventListener("change", e=>{
   const f = e.target.dataset.f; if(!f) return; const m = COMP.members[+e.target.dataset.i];
   if(f==="role") m.role = e.target.value;
   else if(f==="tier" || f==="ench") m[f] = +e.target.value;
+  else if(f==="q") m.q = qOk(e.target.value);
   else return;
   cSaveDraft(); renderComp();
 });
@@ -2575,7 +2617,7 @@ function renderPicker(){
   const list = C_CAT[PK.slot].filter(x=>(!PK.sub || x.sub===PK.sub) && (!q || norm(x.name).includes(q)));
   $("pkGrid").innerHTML = list.slice(0, 240).map(x=>{
     const id = C_CONSUMABLE.has(PK.slot) ? x.id : `T${m.tier}_${x.key}`;
-    return `<button class="pkitem ${x.key===cur?"on":""}" data-key="${x.key}" title="${escAttr(x.name)}">${icon(id, 56)}<span>${x.name}</span></button>`;
+    return `<button class="pkitem ${x.key===cur?"on":""}" data-key="${x.key}" title="${escAttr(x.name)}">${icon(id, 56, cQ(m, PK.slot))}<span>${x.name}</span></button>`;
   }).join("") || `<div class="status">Nada encontrado.</div>`;
   $("pkCount").textContent = `${list.length} item(ns)${list.length>240?" — refine a busca":""}`;
 }
@@ -2595,7 +2637,8 @@ $("picker").addEventListener("click", e=>{ if(e.target.id==="picker") closePicke
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && PK) closePicker(); });
 // ---------- image export ----------
 // icons go through wsrv.nl, a public image proxy that allows canvas use (the official icon server does not)
-const proxIcon = id => `https://wsrv.nl/?url=${encodeURIComponent(`render.albiononline.com/v1/item/${encodeURIComponent(id)}.png?size=128`)}`;
+const proxIcon = (id, q=1) => `https://wsrv.nl/?url=${encodeURIComponent(`render.albiononline.com/v1/item/${encodeURIComponent(id)}.png?size=128&quality=${qOk(q)}`)}`;
+const Q_CANVAS = ["", "#8b8478", "#7fa0bf", "#c9813f", "#dfe5ec", "#f2c230"];
 function loadImg(url){
   return new Promise(res=>{ const im = new Image(); im.crossOrigin = "anonymous"; let done = false;
     const fin = v=>{ if(!done){ done = true; res(v); } };
@@ -2627,10 +2670,10 @@ async function compCanvas(onProgress){
   ctx.fillText(sub, W/2, 108);
   ctx.strokeStyle = "rgba(227,176,75,.35)"; ctx.beginPath(); ctx.moveTo(pad, 130); ctx.lineTo(W-pad, 130); ctx.stroke();
   // icons
-  const need = []; M.forEach(m=>C_SLOTS.forEach(([s])=>{ const id = s==="off" && is2H(m.items.weapon) ? cItemId(m,"weapon") : cItemId(m, s); if(id) need.push(id); }));
+  const need = []; M.forEach(m=>C_SLOTS.forEach(([s])=>{ const two = s==="off" && is2H(m.items.weapon), id = two ? cItemId(m,"weapon") : cItemId(m, s); if(id) need.push(id+"|"+cQ(m, two?"weapon":s)); }));
   const uniq = [...new Set(need)], imgs = {}; let done = 0, ok = 0;
   const q = uniq.slice();
-  await Promise.all(Array.from({length:6}, async ()=>{ while(q.length){ const id = q.shift(); imgs[id] = await loadImg(proxIcon(id)); if(imgs[id]) ok++; done++; onProgress?.(done, uniq.length); } }));
+  await Promise.all(Array.from({length:6}, async ()=>{ while(q.length){ const id = q.shift(); const [iid, iq] = id.split("|"); imgs[id] = await loadImg(proxIcon(iid, +iq)); if(imgs[id]) ok++; done++; onProgress?.(done, uniq.length); } }));
   // members
   ctx.textAlign = "left";
   M.forEach((m, i)=>{
@@ -2641,7 +2684,10 @@ async function compCanvas(onProgress){
     ctx.fillStyle = rc; ctx.beginPath(); ctx.arc(pad+42, y+40, 20, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = "#111"; ctx.font = `bold 20px ${SANS}`; ctx.textAlign = "center"; ctx.fillText(String(i+1), pad+42, y+47); ctx.textAlign = "left";
     ctx.fillStyle = "#f4ead8"; ctx.font = `bold 24px ${SANS}`;
-    ctx.fillText(m.player || "— vaga —", pad+74, y+38, infoW-80);
+    ctx.fillText(m.player || "— vaga —", pad+74, y+38, infoW-200);
+    { const qt = Q_PT[qOk(m.q)]; ctx.font = `bold 14px ${SANS}`; const qw = ctx.measureText(qt).width + 18, qx = pad+infoW-24-qw;
+      ctx.strokeStyle = Q_CANVAS[qOk(m.q)]; ctx.lineWidth = 1.5; rrect(ctx, qx, y+20, qw, 24, 12); ctx.stroke();
+      ctx.fillStyle = Q_CANVAS[qOk(m.q)]; ctx.fillText(qt, qx+9, y+37); }
     ctx.fillStyle = rc; ctx.font = `bold 15px ${SANS}`; const rtxt = rl.toUpperCase(); ctx.fillText(rtxt, pad+74, y+62);
     ctx.fillStyle = "#cdbfa8"; ctx.font = `16px ${SANS}`; ctx.fillText(`${m.label || cItemName(m,"weapon") || ""}  ·  T${m.tier}.${m.ench}`, pad+74 + ctx.measureText(rtxt).width*1.1 + 14, y+62, infoW-100);
     if(m.note){ ctx.fillStyle = "#a99a85"; ctx.font = `italic 15px ${SANS}`; wrapText(ctx, m.note, infoW-40).slice(0,2).forEach((l,k)=>ctx.fillText(l, pad+24, y+92+k*19)); }
@@ -2649,7 +2695,9 @@ async function compCanvas(onProgress){
       const x = pad + infoW + k*(iconS+gap), iy = y + (rowH-iconS)/2 - 6;
       const two = s==="off" && is2H(m.items.weapon), id = two ? cItemId(m,"weapon") : cItemId(m, s);
       ctx.fillStyle = "rgba(0,0,0,.35)"; rrect(ctx, x, iy, iconS, iconS, 10); ctx.fill();
-      if(id && imgs[id]){ ctx.globalAlpha = two ? .35 : 1; ctx.drawImage(imgs[id], x-4, iy-4, iconS+8, iconS+8); ctx.globalAlpha = 1; }
+      const qk = id ? id+"|"+cQ(m, two?"weapon":s) : null;
+      if(id && !two && s!=="food" && s!=="pot"){ ctx.strokeStyle = Q_CANVAS[cQ(m, s)]; ctx.lineWidth = 3; rrect(ctx, x, iy, iconS, iconS, 10); ctx.stroke(); }
+      if(id && imgs[qk]){ ctx.globalAlpha = two ? .35 : 1; ctx.drawImage(imgs[qk], x-4, iy-4, iconS+8, iconS+8); ctx.globalAlpha = 1; }
       else if(id){ ctx.fillStyle = "#cdbfa8"; ctx.font = `12px ${SANS}`; wrapText(ctx, cItemName(m, s), iconS-10).slice(0,4).forEach((l,j)=>ctx.fillText(l, x+6, iy+22+j*15)); }
       ctx.fillStyle = "#8f8270"; ctx.font = `12px ${SANS}`; ctx.textAlign = "center"; ctx.fillText(sl, x+iconS/2, iy+iconS+16); ctx.textAlign = "left";
     });
