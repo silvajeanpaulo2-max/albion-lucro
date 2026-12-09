@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Albion Lucro v1.1</title>
+<title>Albion Lucro v1.2</title>
 <style>
 :root{
   --bg:#f4f2ee;--panel:#ffffff;--panel2:#f8f6f2;--line:#e2ddd4;--text:#1d1b18;--muted:#6d665c;
@@ -350,6 +350,11 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
 .gloss dt{font-weight:800;color:var(--accent)}
 .gloss dd{margin:0;color:var(--text)}
 @media (max-width:600px){.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}}
+.pmplan{border-left:4px solid var(--accent)}
+.pmhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.pmn{display:inline-block;font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.03em;margin-right:8px}
+.pmroute{font-size:17px}
+.pmnums{text-align:right}.pmnums b{font-size:22px;display:block}.pmnums small{color:var(--muted)}
 /* picker */
 .picker{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
 .picker.hidden{display:none}
@@ -369,7 +374,7 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
     <path d="M32 3 56 13v17c0 15-10 26-24 31C18 56 8 45 8 30V13z" fill="#1d1710" stroke="url(#lg)" stroke-width="3"/>
     <circle cx="32" cy="31" r="13" fill="none" stroke="url(#lg)" stroke-width="3"/><path d="M27 25h8a4 4 0 0 1 0 8h-6a4 4 0 0 0 0 8h8M32 21v4M32 41v4" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/></svg>
   <div class="brand">
-    <h1>Albion Lucro <span class="ver">v1.1</span></h1>
+    <h1>Albion Lucro <span class="ver">v1.2</span></h1>
     <p>Seu ajudante para ganhar prata no Albion Online · servidor NA</p>
   </div>
   <div class="hright">
@@ -640,14 +645,15 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
     <!-- encher a montaria -->
     <div class="psub hidden" id="ps-mount">
       <div class="card">
-        <h3 class="pch">Carga ideal para uma viagem</h3>
-        <p class="status">Junta várias revendas da mesma rota até encher a montaria, sem passar do dinheiro que você tem e sem comprar mais do que a cidade vende por dia. Usa a última varredura do Top 5.</p>
+        <h3 class="pch">Uma viagem com todo o seu dinheiro</h3>
+        <p class="status">Diga quanto quer investir. Cada opção é <b>um transporte só</b>: compra tudo numa cidade e vende tudo num destino, sem passar da carga da montaria e do que o destino compra por dia.</p>
         <div class="grid">
+          <label>Quanto quer investir <input type="number" id="pmCash" value="10000000" min="0" step="1000000"><span class="hint">Ex.: 10000000 = 10 milhões.</span></label>
           <label>Carga da montaria (kg) <input type="number" id="pmCap" min="10" step="50"></label>
-          <label>Dinheiro disponível <input type="number" id="pmCash" value="5000000" min="0" step="100000"></label>
+          <label>Partindo de <select id="pmFrom"></select></label>
           <label>Evitar zona vermelha <select id="pmSafe"><option value="1">Sim</option><option value="0">Não</option></select></label>
         </div>
-        <div class="row"><button class="go" id="pmGo">Montar carga</button><span class="status" id="pmMsg"></span></div>
+        <div class="row"><button class="go" id="pmGo">Procurar viagens</button><span class="status" id="pmMsg"></span></div>
       </div>
       <div id="pmOut"></div>
     </div>
@@ -2192,37 +2198,85 @@ setInterval(()=>{ if(PRO.auto) paScan(true); }, 10*60e3);
   };
 }
 
-// ===== 4. fill the mount =====
-$("pmGo").addEventListener("click", ()=>{
-  const cap = +$("pmCap").value || +$("optCap").value || 0, cash = +$("pmCash").value || 0, safe = $("pmSafe").value==="1";
-  const src = lastTop?.flips || (lastTop?.rows||[]).filter(r=>r.kind==="flip");
-  if(!src.length){ $("pmOut").innerHTML = `<div class="card">Preciso de uma varredura do mercado. Abra o <b>Top 5 automático</b>, espere terminar e volte aqui.</div>`; return; }
-  const routes = {};
-  for(const r of src){ if(safe && r.red) continue; (routes[r.buy.city+"→"+r.sell.city] ||= []).push(r); }
-  const plans = Object.entries(routes).map(([k, rs])=>{
-    let capL = cap, cashL = cash, profit = 0; const take = [];
-    for(const r of [...rs].sort((a,b)=>b.profit/(weightOf(b.id)||0.1) - a.profit/(weightOf(a.id)||0.1))){
-      const w = weightOf(r.id) || 0.1;
-      const q = Math.min(Math.max(1, Math.round(r.vol||1)), Math.floor(capL/w), Math.floor(cashL/r.buy.price));
-      if(q<1) continue;
-      take.push({r, q, w}); capL -= q*w; cashL -= q*r.buy.price; profit += q*r.profit;
+// ===== 4. fill the mount: each option is ONE trip (buy everything in one city, sell everything in one place) =====
+let PM_P = null, PM_TS = 0;   // prices of the last full market download (reused for 15 min)
+$("pmFrom").innerHTML = `<option value="*">Qualquer cidade (uma opção por cidade)</option>` + CITIES.map(c=>`<option value="${c}">${c}</option>`).join("");
+$("pmGo").addEventListener("click", async ()=>{
+  const msg = t => $("pmMsg").textContent = t; proBusy("pmGo", true);
+  try{
+    const cap = +$("pmCap").value || +$("optCap").value || 0, cash = +$("pmCash").value || 0, safe = $("pmSafe").value==="1", from = $("pmFrom").value, tax = proTax();
+    if(!(cash>0) || !(cap>0)){ msg("Coloque quanto quer investir e a carga da montaria."); return; }
+    const ids = new Set();
+    for(const [id, r] of Object.entries(R)) if(r.m[2]>=4){ ids.add(id); r.r.forEach(x=>ids.add(x[0])); }
+    if(!PM_P || Date.now()-PM_TS > 15*60e3){
+      msg(`Baixando preços de ${fmt(ids.size)} itens em todas as cidades (leva cerca de 1 minuto)…`);
+      PM_P = await fetchPrices(ids, [1], (d,n)=>msg(`Baixando preços… ${d}/${n}`)); PM_TS = Date.now();
     }
-    return {k, from: rs[0].buy.city, to: rs[0].sell.city, take, profit, kg: cap-capL, spent: cash-cashL};
-  }).filter(p=>p.take.length).sort((a,b)=>b.profit-a.profit).slice(0, 4);
-  if(!plans.length){ $("pmOut").innerHTML = `<div class="card">${safe && src.every(r=>r.red) ? "Todas as revendas da última varredura passam por Caerleon ou vão ao Mercado Negro. Mude \"Evitar zona vermelha\" para Não, ou desmarque \"Evitar Caerleon e Mercado Negro\" no Top 5 e atualize." : "Nenhuma rota cabe nesse dinheiro e nessa carga."}</div>`; return; }
-  window.PM_PLANS = plans;
-  $("pmOut").innerHTML = plans.map((p,i)=>`<div class="card"><div class="row" style="margin:0;justify-content:space-between">
-      <b style="font-size:16px">${i+1}. ${p.from} → ${cityPt(p.to)}</b>
-      <span><b class="pos">+${fmt(p.profit)}</b> de lucro · ${fmt(p.kg)} kg · precisa de ${fmt(p.spent)} <button class="mini" data-pmlist="${i}">Mandar para a lista</button></span></div>
-      <div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Item</th><th class="n">Quantidade</th><th class="n">Compra</th><th class="n">Venda</th><th class="n">Peso</th><th class="n">Lucro</th></tr></thead><tbody>
-      ${p.take.map(({r,q,w})=>`<tr><td>${itemCell(r.id,1)}</td><td class="n"><b>${fmt(q)}</b></td><td class="n">${fmt(r.buy.price)}</td><td class="n">${fmt(r.sell.price)}</td><td class="n">${(q*w).toLocaleString("pt-BR",{maximumFractionDigits:1})} kg</td><td class="n pos">${fmt(q*r.profit)}</td></tr>`).join("")}
-      </tbody></table></div></div>`).join("") + `<p class="status">Quantidade limitada ao que a cidade de venda compra por dia. Preços da varredura de ${Math.round((Date.now()-lastTop.ts)/60000)} min atrás.</p>`;
-  $("pmMsg").textContent = "";
+    const P = PM_P, maxAge = 8;
+    // every profitable item for each pair: buy city -> sell place
+    const pairs = {};
+    for(const id of ids){
+      const w = weightOf(id); if(!w) continue;
+      for(const c of CITIES){
+        if(from!=="*" && c!==from) continue;
+        if(safe && c==="Caerleon") continue;
+        const b = PR(P,id,c); if(!b || !(b.sell_price_min>0) || ageH(b.sell_price_min_date)>maxAge) continue;
+        for(const d of SELL_LOCS){
+          if(d===c || (safe && (d==="Caerleon" || d==="Black Market"))) continue;
+          const s = PR(P,id,d); if(!s || !(s.buy_price_max>0) || ageH(s.buy_price_max_date)>maxAge) continue;
+          const net = s.buy_price_max*(1-tax), profit = net - b.sell_price_min, roi = profit/b.sell_price_min*100;
+          if(profit < 200 || roi < 5 || roi > 300) continue;
+          (pairs[c+"|"+d] ||= []).push({id, w, buy:{city:c, price:b.sell_price_min, age:ageH(b.sell_price_min_date)}, sell:{city:d, price:s.buy_price_max, age:ageH(s.buy_price_max_date)}, sellCity:d, profit, roi, q:1, red: c==="Caerleon"||d==="Caerleon"||d==="Black Market"});
+        }
+      }
+    }
+    // best few destinations for each starting city, then check how much each place really buys per day
+    const byCity = {};
+    for(const [k, rows] of Object.entries(pairs)){
+      rows.sort((a,b)=>b.profit/b.w - a.profit/a.w);
+      const c = k.split("|")[0], score = rows.slice(0,15).reduce((a,r)=>a+r.profit,0);
+      (byCity[c] ||= []).push({k, rows: rows.slice(0, 40), score});
+    }
+    const cands = Object.values(byCity).flatMap(list=>list.sort((a,b)=>b.score-a.score).slice(0, 3));
+    if(!cands.length){ $("pmOut").innerHTML = `<div class="card">Nenhuma viagem com lucro e preços recentes${safe?" fora da zona vermelha":""}. Tente de novo mais tarde${safe?" ou mude \"Evitar zona vermelha\" para Não":""}.</div>`; msg(""); return; }
+    msg("Conferindo quanto cada cidade compra por dia…");
+    const V = await fetchVolume(cands.flatMap(p=>p.rows), 1);
+    // fill the mount: whole budget, one buy city, one sell place
+    const fill = p => {
+      let capL = cap, cashL = cash, profit = 0; const take = [];
+      for(const r of p.rows){
+        const vol = V[r.id]?.[r.sellCity] ?? 0; if(vol < 1) continue;
+        const q = Math.min(Math.round(vol), Math.floor(capL/r.w), Math.floor(cashL/r.buy.price));
+        if(q<1) continue;
+        take.push({r, q, w:r.w, vol}); capL -= q*r.w; cashL -= q*r.buy.price; profit += q*r.profit;
+      }
+      const [fromC, to] = p.k.split("|");
+      return {from: fromC, to, take, profit, kg: cap-capL, spent: cash-cashL};
+    };
+    const best = {};
+    for(const p of cands){ const f = fill(p); if(f.take.length && (!best[f.from] || f.profit > best[f.from].profit)) best[f.from] = f; }
+    const plans = Object.values(best).sort((a,b)=>b.profit-a.profit);
+    if(!plans.length){ $("pmOut").innerHTML = `<div class="card">Achei lucro, mas os itens quase não vendem nos destinos. Tente mais tarde.</div>`; msg(""); return; }
+    window.PM_PLANS = plans;
+    $("pmOut").innerHTML = `<div class="card guide" style="margin-bottom:10px"><b>Cada opção é uma viagem só:</b> você leva os ${fmt(cash)} de prata para <b>uma cidade</b>, compra tudo lá, e vende tudo em <b>um destino</b>. Escolha a opção que preferir.</div>` +
+      plans.map((p,i)=>`<div class="card pmplan"><div class="pmhead">
+        <div><span class="pmn">Opção ${i+1}</span><b class="pmroute">${fmt(p.spent)} em ${p.from} → vender em ${cityPt(p.to)}</b>
+          ${p.to==="Black Market"||p.to==="Caerleon"||p.from==="Caerleon"?`<span class="tag red">passa por Caerleon</span>`:""}</div>
+        <div class="pmnums"><b class="pos">+${fmt(p.profit)}</b><small>de lucro · ${(p.profit/Math.max(1,p.spent)*100).toFixed(0)}% · ${fmt(p.kg)} de ${fmt(cap)} kg</small></div></div>
+        <details ${i===0?"open":""}><summary>O que comprar em ${p.from} (${p.take.length} item(ns))</summary>
+        <div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Item</th><th class="n">Quantidade</th><th class="n">Paga</th><th class="n">Recebe</th><th class="n">Peso</th><th class="n">Lucro</th></tr></thead><tbody>
+        ${p.take.map(({r,q,w})=>`<tr><td>${itemCell(r.id,1)}</td><td class="n"><b>${fmt(q)}</b></td><td class="n">${fmt(r.buy.price)}<br><span class="age">${ageTxt(r.buy.age)}</span></td><td class="n">${fmt(r.sell.price)}<br><span class="age">${ageTxt(r.sell.age)}</span></td><td class="n">${(q*w).toLocaleString("pt-BR",{maximumFractionDigits:1})} kg</td><td class="n pos">${fmt(q*r.profit)}</td></tr>`).join("")}
+        </tbody></table></div></details>
+        <div class="row"><button class="mini" data-pmlist="${i}">Mandar esta viagem para a lista</button>${p.spent < cash*0.9 ? `<span class="status">Usou só ${fmt(p.spent)}: o destino não compra mais que isso por dia com lucro.</span>` : ""}</div></div>`).join("") +
+      `<p class="status">Compra pelo menor anúncio e vende direto para a ordem de compra, já com o imposto. A quantidade de cada item não passa do que o destino compra por dia. Preços de até ${maxAge} h, baixados há ${Math.max(0, Math.round((Date.now()-PM_TS)/60000))} min.</p>`;
+    msg(`${plans.length} opção(ões) · ${new Date().toLocaleTimeString("pt-BR")}`);
+  }catch(e){ msg("Erro: "+e.message); }
+  finally{ proBusy("pmGo", false); }
 });
 $("pmOut").addEventListener("click", e=>{
   const b = e.target.closest("[data-pmlist]"); if(!b) return; const p = window.PM_PLANS?.[+b.dataset.pmlist]; if(!p) return;
   for(const {r,q} of p.take){ const k = regRow({...r, kind:"flip"}); if(!LIST.some(x=>x.k===k)) addToList(k); const e2 = LIST.find(x=>x.k===k); if(e2) e2.qty = q; }
-  saveList(); $("pmMsg").textContent = `Rota ${p.from} → ${cityPt(p.to)} foi para a Lista de compras.`;
+  saveList(); $("pmMsg").textContent = `Viagem ${p.from} → ${cityPt(p.to)} foi para a Lista de compras.`;
 });
 
 // ===== 5. focus plan =====
