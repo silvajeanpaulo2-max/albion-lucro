@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="taverna">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -396,19 +396,46 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
 .apoio-kit a:focus-visible,.apoio-atalho a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 </style>
 <script>try{const th=localStorage.getItem("albionTheme");if(th)document.documentElement.dataset.theme=JSON.parse(th);}catch(e){}</script>
+<link rel="stylesheet" href="./taverna.css">
+<script src="./almanaque.js"></script>
 </head>
 <body>
-<header>
-  <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8dc92"/><stop offset="1" stop-color="#b77d16"/></linearGradient></defs>
-    <path d="M32 3 56 13v17c0 15-10 26-24 31C18 56 8 45 8 30V13z" fill="#1d1710" stroke="url(#lg)" stroke-width="3"/>
-    <circle cx="32" cy="31" r="13" fill="none" stroke="url(#lg)" stroke-width="3"/><path d="M27 25h8a4 4 0 0 1 0 8h-6a4 4 0 0 0 0 8h8M32 21v4M32 41v4" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/></svg>
-  <div class="brand">
-    <h1>Albion Lucro <span class="ver">v1.4</span></h1>
-    <p>Seu ajudante para ganhar prata no Albion Online · servidor NA</p>
-  </div>
-  <div class="hright">
-    <span class="credit">Feito por: <b>Jean1k</b></span>
-    <button class="themebtn" id="themeBtn" title="Trocar tema claro/escuro">🌙 Tema</button>
+<header class="taverna-wrap">
+  <div class="taverna-hero">
+    <svg class="taverna-hero__festoon" viewBox="0 0 492 62" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 1 Q246 71 492 1" stroke="#73916a" stroke-width="2" fill="none"/>
+      <path d="m17 6 11 10 8-5m25 8 10 10 9-6m314 0 10 7 8-10m29-7 10 6 9-10" stroke="#97aa79" stroke-width="1.7" fill="none"/>
+      <g fill="#f6ce82"><circle cx="43" cy="13" r="3"/><circle cx="122" cy="27" r="3"/><circle cx="205" cy="34" r="3"/><circle cx="288" cy="34" r="3"/><circle cx="370" cy="27" r="3"/><circle cx="450" cy="13" r="3"/></g>
+      <g fill="#c97d69"><circle cx="82" cy="21" r="3"/><circle cx="164" cy="31" r="3"/><circle cx="246" cy="36" r="3"/><circle cx="329" cy="31" r="3"/><circle cx="412" cy="21" r="3"/></g>
+    </svg>
+    <svg class="taverna-hero__festoon taverna-hero__flags" viewBox="0 0 492 62" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 1 Q246 72 492 1" stroke="#e3b87a" stroke-width="2" fill="none"/>
+      <path d="m31 8 24 6-7 14-5-6-8 2Zm103 20 24 3-4 15-7-6-8 4Zm102 8 24 0-3 15-9-4-9 4Zm105-5 24-4-4 15-8-3-7 6Zm101-17 24-6-4 16-8-2-5 6Z" fill="#e3ad5a"/>
+      <path d="m83 20 24 5-6 14-6-6-8 3Zm101 13 24 2-4 15-7-5-8 4Zm103 2 24-2-6 16-8-4-7 5Zm103-10 24-5-4 16-8-3-6 6Z" fill="#b95e46"/>
+    </svg>
+    <div class="taverna-hero__copy">
+      <div class="taverna-hero__kicker">A taverna dos mercadores</div>
+      <div class="taverna-hero__row">
+        <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+          <defs><linearGradient id="ouro-brasao" x2="0" y2="1"><stop stop-color="#fff0b9"/><stop offset="1" stop-color="#b27b32"/></linearGradient></defs>
+          <path d="M32 3 57 13v16c0 15-9 24-25 32C16 53 7 44 7 29V13Z" fill="#1e3329" stroke="url(#ouro-brasao)" stroke-width="2.6"/>
+          <path d="M32 9 51 17v12c0 11-7 19-19 26-12-7-19-15-19-26V17Z" fill="#16251f" stroke="#ac8651" stroke-width="1"/>
+          <circle cx="32" cy="31" r="13" fill="#4e3b24" stroke="url(#ouro-brasao)" stroke-width="2"/>
+          <path d="M25 41 32 21l7 20m-12-6h10" fill="none" stroke="#f2cb82" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1>Albion Lucro</h1>
+      </div>
+      <p>Compare mercados, calcule o craft e planeje sua carga no Albion Online.</p>
+      <div class="taverna-hero__meta">
+        <span>Servidor Américas</span><span>Ferramentas grátis</span>
+        <span class="season-tag" data-season-part><span data-season-mark aria-hidden="true"></span><span data-season-label></span></span>
+      </div>
+      <p class="season-greeting" data-season-part data-season-greeting></p>
+    </div>
+    <div class="hright taverna-controls">
+      <span class="taverna-hero__credit">Por Jean1k · v1.4</span>
+      <button class="themebtn" id="themeBtn" title="Trocar tema claro/escuro">🌙 Tema</button>
+    </div>
   </div>
 </header>
 <main>
@@ -934,7 +961,7 @@ img.ico.q5{--qc:#f2c230;box-shadow:0 0 0 2px #f2c230,0 0 10px rgba(242,194,48,.5
     </ul>
   </section>
 </main>
-<footer style="max-width:1280px;margin:24px auto 0;padding:18px 16px 28px;border-top:1px solid var(--line)">
+<footer class="taverna-footer" style="max-width:1280px;margin:24px auto 0;padding:18px 16px 28px;border-top:1px solid var(--line)">
   <h2 style="margin:0 0 8px">Planeje seu lucro no Albion Online</h2>
   <p>Ferramenta independente e gratuita em português para o servidor Américas (NA). Compare compra e revenda entre cidades, calcule craft e refino e anote o lucro de cada sessão.</p>
   <p><a href="./guias/mercado-negro/">Guia do Mercado Negro: calcule a margem e planeje a carga</a></p>
